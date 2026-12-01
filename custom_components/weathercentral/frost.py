@@ -122,8 +122,8 @@ def derive_frost(candidates, now, allow_fallback=True, road=None):
         values = [row[key] for row in timeline if row[key] is not None]
         return fn(values) if values else None
     return {
-        "available": level is not None, "level": level,
-        "active": level >= 2 if level is not None else None,
+        "schema_version": 1, "available": level is not None, "level": level,
+        "active": level > 0 if level is not None else None,
         "first": next((row for row in timeline if row["risk"] is not None and row["risk"] > 0), None),
         "peak": next((row for row in timeline if level is not None and row["risk"] == level), None),
         "minTemp": aggregate("temp", min), "minSpread": aggregate("spread", min),

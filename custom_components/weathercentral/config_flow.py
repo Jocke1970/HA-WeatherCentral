@@ -42,7 +42,8 @@ class WeatherCentralConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if not entity_id:
                 continue
             domain = "sensor." if key == CONF_ROAD else "weather."
-            if not entity_id.startswith(domain) or (
+            registered = registry.async_get(entity_id)
+            if (registered and registered.platform == DOMAIN) or not entity_id.startswith(domain) or (
                 self.hass.states.get(entity_id) is None and registry.async_get(entity_id) is None
             ):
                 return {key: "invalid_source"}

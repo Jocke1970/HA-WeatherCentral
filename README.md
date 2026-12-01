@@ -2,7 +2,7 @@
 
 Provider-independent Home Assistant weather analysis backend. Companion dashboard: [HA-WeatherCentral-Card](https://github.com/Jocke1970/HA-WeatherCentral-Card).
 
-**Development only — not a release or a replacement for existing YAML yet.**
+**2026.12.0b1 — first experimental beta. Keep existing YAML during parallel testing.**
 
 ## First milestone
 - Configure one to three installed `weather.*` entities in priority order, with optional fallback and optional road-temperature sensor.
@@ -29,10 +29,13 @@ Provider-independent Home Assistant weather analysis backend. Companion dashboar
 ## Development
 Work on `dev`; promote to `beta` and then `main` only after verification. Do not remove legacy YAML or migrate dashboards yet.
 
-Run `python -m unittest discover -s tests -v` and `python -m compileall -q custom_components tests`. CI currently checks the pure Python core and syntax; Home Assistant runtime tests remain to be added.
+Run `python -m unittest discover -s tests -v` and `python -m compileall -q custom_components tests`. CI checks the pure Python core, syntax and HA import/schema/entity smoke tests against Home Assistant Core 2026.11.3. Full integration setup and actual provider behavior still require testing in HA.
 
 ## Card contract (development)
 The snapshot now supplies current condition and a same-entity derived dew point when safe. Daily forecast attributes include structured summary facts. The card can opt in to backend mode; legacy dashboards are unchanged. No runtime validation yet.
 
 ## Synchronized history (dev.6)
 Six numeric measurement sensors per selected weather source (temperature, humidity, wind speed, gust, pressure, cloud coverage). Sample together on startup and each UTC quarter-hour. Missing, stale or unknown-freshness values are unavailable, never copied from another model. Preserve m/s and hPa by omitting device class; sampled_at and actual source provenance remain attributes. Registry identity is used for stable series IDs across source reorder. New entities do not inherit old statistics automatically. Keep legacy templates active until real HA testing, recorder verification and dashboard migration are complete. No database changes.
+
+## Install the beta
+In HACS add `https://github.com/Jocke1970/HA-WeatherCentral` as a custom Integration repository, enable pre-releases and select `2026.12.0b1`. Supported initial beta target: HA Core 2026.11.0 or later (CI target 2026.11.3). Restart HA, add WeatherCentral in Devices & services, choose one to three weather entities, optionally road temperature/consensus, and submit the optional overrides step. Install matching Card beta separately. Keep legacy YAML and statistics. See [migration checklist](https://github.com/Jocke1970/HA_Garaget/blob/dev/docs/weathercentral-migration.md). No full HA runtime or real-provider validation has been completed.
