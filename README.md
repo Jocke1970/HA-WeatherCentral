@@ -10,7 +10,12 @@ Provider-independent Home Assistant weather analysis backend. Companion dashboar
 - Publish a snapshot sensor and update it on source state changes and every minute. Reconfigure from the integration menu.
 - No external API or mandatory provider. Road-weather integrations such as Trafikverket are separate.
 
-Forecast series, provider-specific sensor discovery, manual parameter overrides, recovery grace, model-family-aware consensus, frost/ice calculations, comparison history and card migration are subsequent work. The snapshot is a provisional development contract, not yet the final card interface. Generic freshness is based on HA state update time, not necessarily model issuance.
+## Second milestone
+- Hourly and daily forecast sensors use the HA weather forecast service every 15 minutes. Series are selected whole; failure retains explicitly stale cached data until it expires. Receipt time is distinguished from upstream model issuance.
+- Identify known providers via HA entity registry integration domains, with model-family metadata. Discover supplemental SMHI Local/Pirate sensors only with matching unambiguous registry translation keys in the same location. Actual installed translation keys still need runtime verification; generic fallback is always available.
+- Large snapshot and forecast attributes are excluded from recorder history. Historical comparison requires dedicated sensors later.
+
+Manual parameter overrides, recovery grace, model-family-aware consensus, frost/ice calculations, comparison history and card migration are subsequent work. The data contract is provisional. No HA runtime validation yet.
 
 ## Development
 Work on `dev`; promote to `beta` and then `main` only after verification. Do not remove legacy YAML or migrate dashboards yet.

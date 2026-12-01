@@ -7,16 +7,19 @@ from homeassistant.util import dt as dt_util
 
 from .const import SOURCE_KEYS, CONF_FALLBACK, CONF_ROAD
 from .core import snapshot
+from .ha_sources import configured_source, state_data
+from .forecast_sensor import WeatherForecast
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([WeatherSnapshot(entry)])
+    async_add_entities([WeatherSnapshot(entry), WeatherForecast(entry, "hourly"), WeatherForecast(entry, "daily")])
 
 
 class WeatherSnapshot(SensorEntity):
     _attr_name = "WeatherCentral Snapshot"
     _attr_should_poll = False
     _attr_icon = "mdi:weather-partly-cloudy"
+    _unrecorded_attributes = frozenset({"readings", "per_source", "providers", "road_temperature"})
 
     def __init__(self, entry):
         self._attr_unique_id = f"{entry.entry_id}_snapshot"
@@ -31,22 +34,12 @@ class WeatherSnapshot(SensorEntity):
         self.async_on_remove(async_track_time_interval(self.hass, self._refresh, timedelta(minutes=1)))
         self._refresh()
 
-    def _source(self, entity_id):
-        state = self.hass.states.get(entity_id)
-        return {
-            "entity_id": entity_id,
-            "state": state.state if state else None,
-            "label": state.name if state else entity_id,
-            "attributes": dict(state.attributes) if state else {},
-            "updated": state.last_updated if state else None,
-        }
-
     @callback
     def _refresh(self, _event=None):
         data = snapshot(
-            [self._source(entity_id) for entity_id in self._sources],
+            [configured_source(self.hass, entity_id) for entity_id in self._sources],
             dt_util.utcnow(), self._fallback,
-            self._source(self._road) if self._road else None,
+            state_data(self.hass, self._road) if self._road else None,
         )
         self._attr_native_value = data["usable_source_count"]
         self._attr_extra_state_attributes = data

@@ -46,20 +46,20 @@ def normalize(field, raw, unit):
     return result
 
 
-def freshness(timestamp, now):
+def freshness(timestamp, now, policy=(45, 120)):
     """Generic provisional policy using HA state-update time."""
     if not isinstance(timestamp, datetime) or timestamp.tzinfo is None:
         return "unknown", None
     age = max(0, (now - timestamp).total_seconds() / 60)
-    return ("fresh" if age <= 45 else "aging" if age <= 120 else "stale"), age
+    return ("fresh" if age <= policy[0] else "aging" if age <= policy[1] else "stale"), age
 
 
 def reading(field, source, raw, unit, now):
     value = normalize(field, raw, unit)
     if value is None:
         return None
-    timestamp = source.get("updated")
-    status, age = freshness(timestamp, now)
+    timestamp = source.get("issued") or source.get("updated")
+    status, age = freshness(timestamp, now, source.get("profile", {}).get("current_policy", (45, 120)))
     return {
         "value": value,
         "unit": FIELDS[field][1],
@@ -69,7 +69,9 @@ def reading(field, source, raw, unit, now):
         "freshness": status,
         "age_minutes": age,
         "updated": timestamp.isoformat() if isinstance(timestamp, datetime) and timestamp.tzinfo else None,
-        "timestamp_basis": "ha_state_update",
+        "timestamp_basis": "model_issued" if source.get("issued") else "ha_state_update",
+        "provider_id": source.get("profile", {}).get("id"),
+        "model_family": source.get("profile", {}).get("model_family"),
     }
 
 
@@ -85,6 +87,12 @@ def snapshot(sources, now, use_fallbacks=True, road=None):
                 item = reading(field, source, attrs.get(attr),
                                attrs.get(unit_attr) if unit_attr else "%", now)
                 if item is not None:
+                    fields[field] = item
+            for field, sensor in source.get("provider_sensors", {}).items():
+                if field not in FIELDS or sensor.get("state") in (None, "unknown", "unavailable"):
+                    continue
+                item = reading(field, sensor, sensor["state"], sensor.get("attributes", {}).get("unit_of_measurement"), now)
+                if item is not None and (item["freshness"] != "stale" or field not in fields or fields[field]["freshness"] == "stale"):
                     fields[field] = item
         per_source[source["entity_id"]] = fields
     for field in FIELDS:
@@ -109,6 +117,7 @@ def snapshot(sources, now, use_fallbacks=True, road=None):
     return {
         "schema_version": 1,
         "source_order": [s["entity_id"] for s in sources],
+        "providers": {s["entity_id"]: s.get("profile", {}) for s in sources},
         "use_fallbacks": use_fallbacks,
         "readings": readings,
         "per_source": per_source,
