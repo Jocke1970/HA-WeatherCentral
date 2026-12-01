@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WeatherCentral",
+        "description": "Välj en till tre installerade väderkällor i prioritetsordning.",
+        "data": {
+          "primary_weather": "Primär väderkälla",
+          "secondary_weather": "Sekundär väderkälla (valfri)",
+          "tertiary_weather": "Tredje väderkälla (valfri)",
+          "use_fallbacks": "Tillåt reservkälla",
+          "road_temperature": "Vägtemperatur (valfri sensor)"
+        }
+      },
+      "reconfigure": {
+        "title": "Konfigurera om WeatherCentral",
+        "description": "Välj väderkällor och valfria observationer.",
+        "data": {
+          "primary_weather": "Primär väderkälla",
+          "secondary_weather": "Sekundär väderkälla (valfri)",
+          "tertiary_weather": "Tredje väderkälla (valfri)",
+          "use_fallbacks": "Tillåt reservkälla",
+          "road_temperature": "Vägtemperatur (valfri sensor)"
+        }
+      }
+    },
+    "error": {
+      "duplicate_sources": "Välj olika väderentiteter.",
+      "invalid_source": "Välj en installerad entitet av rätt typ."
+    },
+    "abort": {
+      "single_instance_allowed": "WeatherCentral är redan konfigurerad.",
+      "reconfigure_successful": "Konfigurationen har uppdaterats."
+    }
+  }
+}

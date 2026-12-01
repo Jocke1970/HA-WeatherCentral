@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WeatherCentral",
+        "description": "Choose one to three installed weather sources in priority order.",
+        "data": {
+          "primary_weather": "Primary weather source",
+          "secondary_weather": "Secondary weather source (optional)",
+          "tertiary_weather": "Third weather source (optional)",
+          "use_fallbacks": "Allow fallback",
+          "road_temperature": "Road temperature sensor (optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure WeatherCentral",
+        "description": "Choose weather sources and optional observations.",
+        "data": {
+          "primary_weather": "Primary weather source",
+          "secondary_weather": "Secondary weather source (optional)",
+          "tertiary_weather": "Third weather source (optional)",
+          "use_fallbacks": "Allow fallback",
+          "road_temperature": "Road temperature sensor (optional)"
+        }
+      }
+    },
+    "error": {
+      "duplicate_sources": "Choose different weather entities.",
+      "invalid_source": "Select an installed entity of the correct type."
+    },
+    "abort": {
+      "single_instance_allowed": "WeatherCentral is already configured.",
+      "reconfigure_successful": "Configuration updated."
+    }
+  }
+}
