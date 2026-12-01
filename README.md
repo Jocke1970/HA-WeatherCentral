@@ -33,3 +33,6 @@ Run `python -m unittest discover -s tests -v` and `python -m compileall -q custo
 
 ## Card contract (development)
 The snapshot now supplies current condition and a same-entity derived dew point when safe. Daily forecast attributes include structured summary facts. The card can opt in to backend mode; legacy dashboards are unchanged. No runtime validation yet.
+
+## Synchronized history (dev.6)
+Six numeric measurement sensors per selected weather source (temperature, humidity, wind speed, gust, pressure, cloud coverage). Sample together on startup and each UTC quarter-hour. Missing, stale or unknown-freshness values are unavailable, never copied from another model. Preserve m/s and hPa by omitting device class; sampled_at and actual source provenance remain attributes. Registry identity is used for stable series IDs across source reorder. New entities do not inherit old statistics automatically. Keep legacy templates active until real HA testing, recorder verification and dashboard migration are complete. No database changes.
