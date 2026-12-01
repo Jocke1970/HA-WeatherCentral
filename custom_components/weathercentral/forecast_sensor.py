@@ -6,11 +6,14 @@ import logging
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.components.weather import WeatherEntityFeature
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from .const import SOURCE_KEYS, CONF_FALLBACK
 from .forecast import normalize_series, describe_series, select_series
 from .ha_sources import configured_source
+from .frost_sensor import frost_signal
+from .pirate_hourly import legacy_hourly_series
 
 _LOGGER = logging.getLogger(__name__)
 FEATURES = {"hourly": WeatherEntityFeature.FORECAST_HOURLY,
@@ -24,6 +27,8 @@ class WeatherForecast(SensorEntity):
 
     def __init__(self, entry, kind):
         self._kind = kind
+        self._entry_id = entry.entry_id
+        self.risk_inputs = []
         self._attr_name = f"WeatherCentral {kind.title()} Forecast"
         self._attr_unique_id = f"{entry.entry_id}_forecast_{kind}"
         self._sources = [entry.data[key] for key in SOURCE_KEYS if entry.data.get(key)]
@@ -81,4 +86,8 @@ class WeatherForecast(SensorEntity):
                 "selected": selected, "forecast": selected["forecast"] if selected else [],
                 "per_source": dict(zip(self._sources, candidates)),
             }
+            if self._kind == "hourly":
+                self.risk_inputs = [legacy_hourly_series(self.hass, source, now, candidate) or candidate
+                                    for source, candidate in zip(sources, candidates)]
+                async_dispatcher_send(self.hass, frost_signal(self._entry_id))
             self.async_write_ha_state()

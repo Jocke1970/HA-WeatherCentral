@@ -10,10 +10,12 @@ from .core import snapshot, FIELDS
 from .analysis import Recovery
 from .ha_sources import configured_source, state_data
 from .forecast_sensor import WeatherForecast
+from .frost_sensor import FrostRisk
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([WeatherSnapshot(entry), WeatherForecast(entry, "hourly"), WeatherForecast(entry, "daily")])
+    hourly = WeatherForecast(entry, "hourly")
+    async_add_entities([WeatherSnapshot(entry), hourly, WeatherForecast(entry, "daily"), FrostRisk(entry, hourly)])
 
 
 class WeatherSnapshot(SensorEntity):

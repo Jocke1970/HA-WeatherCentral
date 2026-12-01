@@ -56,6 +56,8 @@ def normalize_entry(entry, units):
     amount = number(entry.get("precipitation"))
     factor = {"mm": 1, "cm": 10, "in": 25.4}.get(units.get("precipitation_unit"))
     result["precipitation"] = amount * factor if amount is not None and amount >= 0 and factor is not None else None
+    ice = number(entry.get("ice_accumulation"))
+    result["ice_accumulation"] = ice * factor if ice is not None and ice >= 0 and factor is not None else None
     category = number(entry.get("precipitation_category", entry.get("pcat")))
     result["precipitation_category"] = category if category is not None and category.is_integer() and category >= 0 else None
     bearing = number(entry.get("wind_bearing"))
@@ -95,7 +97,7 @@ def describe_series(stored, source, kind, now, failed=False):
             "provider_id": source["profile"]["id"], "model_family": source["profile"]["model_family"],
             "type": kind, "forecast": forecast, "freshness": status, "age_minutes": age,
             "timestamp": timestamp.isoformat(), "timestamp_basis": "model_issued" if issued else "service_received",
-            "fetch_failed": failed}
+            "fetch_failed": failed, "freshness_policy": policy}
 
 
 def select_series(candidates, allow_fallback=True):

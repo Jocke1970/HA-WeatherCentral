@@ -20,7 +20,11 @@ Provider-independent Home Assistant weather analysis backend. Companion dashboar
 - Pairwise comparison for selected sources, signed right minus left. Distinguish precipitation amount from rate; circular wind direction differences.
 - Opt-in separate consensus: median of at least two distinct known model families; first usable reading per family in configured priority order. Unknown families do not vote. Model-family labels are provisional, not evidence of statistical independence or accuracy. No consensus for precipitation or direction. Manual overrides are not votes.
 
-Frost/ice calculations, dedicated comparison history and card migration are subsequent work. The data contract is provisional. No HA runtime validation yet.
+## Fourth milestone
+- A dedicated `sensor.weathercentral_frost_risk` (default entity ID) reports 0–4 or unavailable, with a 12-hour risk timeline, reason codes, forecast provenance and optional road-temperature evidence.
+- The risk rules preserve SMHI freezing rain/drizzle, frost thresholds and optional cold-road warning. Road readings older than 60 minutes are not used; the road measurement affects only the next three hours. Unknown input is not zero. Risk is a heuristic, not verified road safety or an official warning.
+- Only selected forecast sources are used. Nonzero SMHI precipitation categories retain priority. Dry SMHI may fall back to a richer selected Pirate forecast if fallback is enabled. Registry-scoped legacy Pirate hourly sensor discovery is provisional and needs real HA verification; no hardcoded local entity IDs.
+- Legacy external frost binary-sensor override and frontend wiring remain to be migrated. Dedicated comparison history and card migration are subsequent work. The data contract is provisional. No HA runtime validation yet.
 
 ## Development
 Work on `dev`; promote to `beta` and then `main` only after verification. Do not remove legacy YAML or migrate dashboards yet.
