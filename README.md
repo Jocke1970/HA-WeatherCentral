@@ -15,7 +15,12 @@ Provider-independent Home Assistant weather analysis backend. Companion dashboar
 - Identify known providers via HA entity registry integration domains, with model-family metadata. Discover supplemental SMHI Local/Pirate sensors only with matching unambiguous registry translation keys in the same location. Actual installed translation keys still need runtime verification; generic fallback is always available.
 - Large snapshot and forecast attributes are excluded from recorder history. Historical comparison requires dedicated sensors later.
 
-Manual parameter overrides, recovery grace, model-family-aware consensus, frost/ice calculations, comparison history and card migration are subsequent work. The data contract is provisional. No HA runtime validation yet.
+## Third milestone
+- Optional per-field manual sensor and fallback, with configurable recovery grace for current readings (default 120 seconds).
+- Pairwise comparison for selected sources, signed right minus left. Distinguish precipitation amount from rate; circular wind direction differences.
+- Opt-in separate consensus: median of at least two distinct known model families; first usable reading per family in configured priority order. Unknown families do not vote. Model-family labels are provisional, not evidence of statistical independence or accuracy. No consensus for precipitation or direction. Manual overrides are not votes.
+
+Frost/ice calculations, dedicated comparison history and card migration are subsequent work. The data contract is provisional. No HA runtime validation yet.
 
 ## Development
 Work on `dev`; promote to `beta` and then `main` only after verification. Do not remove legacy YAML or migrate dashboards yet.

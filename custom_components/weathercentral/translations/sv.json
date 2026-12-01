@@ -9,7 +9,9 @@
           "secondary_weather": "Sekundär väderkälla (valfri)",
           "tertiary_weather": "Tredje väderkälla (valfri)",
           "use_fallbacks": "Tillåt reservkälla",
-          "road_temperature": "Vägtemperatur (valfri sensor)"
+          "road_temperature": "Vägtemperatur (valfri sensor)",
+          "enable_consensus": "Beräkna konsensus separat",
+          "recovery_grace_seconds": "Återgångsfördröjning (sekunder)"
         }
       },
       "reconfigure": {
@@ -20,7 +22,39 @@
           "secondary_weather": "Sekundär väderkälla (valfri)",
           "tertiary_weather": "Tredje väderkälla (valfri)",
           "use_fallbacks": "Tillåt reservkälla",
-          "road_temperature": "Vägtemperatur (valfri sensor)"
+          "road_temperature": "Vägtemperatur (valfri sensor)",
+          "enable_consensus": "Beräkna konsensus separat",
+          "recovery_grace_seconds": "Återgångsfördröjning (sekunder)"
+        }
+      },
+      "overrides": {
+        "title": "Valfria sensoröverskrivningar",
+        "description": "Lämna tomt för automatisk källhantering. Välj endast sensorer med rätt typ och enhet.",
+        "data": {
+          "override_temperature_primary": "Temperatur – egen sensor",
+          "override_temperature_fallback": "Temperatur – reservsensor",
+          "override_apparent_temperature_primary": "Känns som – egen sensor",
+          "override_apparent_temperature_fallback": "Känns som – reservsensor",
+          "override_dew_point_primary": "Daggpunkt – egen sensor",
+          "override_dew_point_fallback": "Daggpunkt – reservsensor",
+          "override_humidity_primary": "Luftfuktighet – egen sensor",
+          "override_humidity_fallback": "Luftfuktighet – reservsensor",
+          "override_cloud_coverage_primary": "Molnighet – egen sensor",
+          "override_cloud_coverage_fallback": "Molnighet – reservsensor",
+          "override_wind_speed_primary": "Vindhastighet – egen sensor",
+          "override_wind_speed_fallback": "Vindhastighet – reservsensor",
+          "override_wind_gust_primary": "Vindby – egen sensor",
+          "override_wind_gust_fallback": "Vindby – reservsensor",
+          "override_wind_bearing_primary": "Vindriktning – egen sensor",
+          "override_wind_bearing_fallback": "Vindriktning – reservsensor",
+          "override_pressure_primary": "Lufttryck – egen sensor",
+          "override_pressure_fallback": "Lufttryck – reservsensor",
+          "override_visibility_primary": "Sikt – egen sensor",
+          "override_visibility_fallback": "Sikt – reservsensor",
+          "override_precipitation_primary": "Nederbördsmängd – egen sensor",
+          "override_precipitation_fallback": "Nederbördsmängd – reservsensor",
+          "override_precipitation_rate_primary": "Nederbördsintensitet – egen sensor",
+          "override_precipitation_rate_fallback": "Nederbördsintensitet – reservsensor"
         }
       }
     },

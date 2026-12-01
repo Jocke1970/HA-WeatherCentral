@@ -9,7 +9,9 @@
           "secondary_weather": "Secondary weather source (optional)",
           "tertiary_weather": "Third weather source (optional)",
           "use_fallbacks": "Allow fallback",
-          "road_temperature": "Road temperature sensor (optional)"
+          "road_temperature": "Road temperature sensor (optional)",
+          "enable_consensus": "Calculate consensus separately",
+          "recovery_grace_seconds": "Recovery grace (seconds)"
         }
       },
       "reconfigure": {
@@ -20,7 +22,39 @@
           "secondary_weather": "Secondary weather source (optional)",
           "tertiary_weather": "Third weather source (optional)",
           "use_fallbacks": "Allow fallback",
-          "road_temperature": "Road temperature sensor (optional)"
+          "road_temperature": "Road temperature sensor (optional)",
+          "enable_consensus": "Calculate consensus separately",
+          "recovery_grace_seconds": "Recovery grace (seconds)"
+        }
+      },
+      "overrides": {
+        "title": "Optional sensor overrides",
+        "description": "Leave empty for automatic source selection. Choose sensors with compatible measurement units.",
+        "data": {
+          "override_temperature_primary": "Temperature – manual sensor",
+          "override_temperature_fallback": "Temperature – fallback sensor",
+          "override_apparent_temperature_primary": "Feels like – manual sensor",
+          "override_apparent_temperature_fallback": "Feels like – fallback sensor",
+          "override_dew_point_primary": "Dew point – manual sensor",
+          "override_dew_point_fallback": "Dew point – fallback sensor",
+          "override_humidity_primary": "Humidity – manual sensor",
+          "override_humidity_fallback": "Humidity – fallback sensor",
+          "override_cloud_coverage_primary": "Cloud coverage – manual sensor",
+          "override_cloud_coverage_fallback": "Cloud coverage – fallback sensor",
+          "override_wind_speed_primary": "Wind speed – manual sensor",
+          "override_wind_speed_fallback": "Wind speed – fallback sensor",
+          "override_wind_gust_primary": "Wind gust – manual sensor",
+          "override_wind_gust_fallback": "Wind gust – fallback sensor",
+          "override_wind_bearing_primary": "Wind bearing – manual sensor",
+          "override_wind_bearing_fallback": "Wind bearing – fallback sensor",
+          "override_pressure_primary": "Pressure – manual sensor",
+          "override_pressure_fallback": "Pressure – fallback sensor",
+          "override_visibility_primary": "Visibility – manual sensor",
+          "override_visibility_fallback": "Visibility – fallback sensor",
+          "override_precipitation_primary": "Precipitation amount – manual sensor",
+          "override_precipitation_fallback": "Precipitation amount – fallback sensor",
+          "override_precipitation_rate_primary": "Precipitation rate – manual sensor",
+          "override_precipitation_rate_fallback": "Precipitation rate – fallback sensor"
         }
       }
     },

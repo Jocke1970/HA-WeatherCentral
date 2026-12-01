@@ -2,6 +2,8 @@
 from datetime import datetime
 import math
 
+from .analysis import comparison, consensus
+
 # attr, canonical unit, unit attribute, accepted factors
 FIELDS = {
     "temperature": ("temperature", "°C", "temperature_unit", {}),
@@ -12,6 +14,9 @@ FIELDS = {
     "wind_speed": ("wind_speed", "m/s", "wind_speed_unit", {"m/s": 1, "km/h": 1 / 3.6, "mph": 0.44704, "kn": 0.514444, "ft/s": 0.3048}),
     "wind_gust": ("wind_gust_speed", "m/s", "wind_speed_unit", {"m/s": 1, "km/h": 1 / 3.6, "mph": 0.44704, "kn": 0.514444, "ft/s": 0.3048}),
     "pressure": ("pressure", "hPa", "pressure_unit", {"hPa": 1, "mbar": 1, "Pa": 0.01, "kPa": 10, "inHg": 33.8638866667, "mmHg": 1.33322387415}),
+    "wind_bearing": ("wind_bearing", "°", None, {"°": 1}),
+    "precipitation": ("precipitation", "mm", "precipitation_unit", {"mm": 1, "cm": 10, "in": 25.4}),
+    "precipitation_rate": ("precipitation_rate", "mm/h", "precipitation_rate_unit", {"mm/h": 1, "in/h": 25.4}),
     "visibility": ("visibility", "km", "visibility_unit", {"km": 1, "m": 0.001, "mi": 1.609344}),
 }
 
@@ -41,6 +46,8 @@ def normalize(field, raw, unit):
     result = value * factor
     if not math.isfinite(result) or result < 0:
         return None
+    if field == "wind_bearing":
+        return result % 360 if result <= 360 else None
     if target == "%" and result > 100:
         return None
     return result
@@ -75,47 +82,68 @@ def reading(field, source, raw, unit, now):
     }
 
 
-def snapshot(sources, now, use_fallbacks=True, road=None):
+def snapshot(sources, now, use_fallbacks=True, road=None, *, overrides=None, recovery=None, consensus_enabled=False):
     """Resolve current fields without interpolating or averaging sources."""
     readings = {}
     per_source = {}
+    source_candidates = {}
+    overrides = overrides or {}
     for source in sources:
         fields = {}
+        candidates_by_field = {}
         if source.get("state") not in (None, "unknown", "unavailable"):
             attrs = source.get("attributes", {})
-            for field, (attr, _, unit_attr, _) in FIELDS.items():
+            for field, (attr, target, unit_attr, _) in FIELDS.items():
                 item = reading(field, source, attrs.get(attr),
-                               attrs.get(unit_attr) if unit_attr else "%", now)
-                if item is not None:
-                    fields[field] = item
-            for field, sensor in source.get("provider_sensors", {}).items():
-                if field not in FIELDS or sensor.get("state") in (None, "unknown", "unavailable"):
-                    continue
-                item = reading(field, sensor, sensor["state"], sensor.get("attributes", {}).get("unit_of_measurement"), now)
-                if item is not None and (item["freshness"] != "stale" or field not in fields or fields[field]["freshness"] == "stale"):
-                    fields[field] = item
+                               attrs.get(unit_attr) if unit_attr else target, now)
+                sensor = source.get("provider_sensors", {}).get(field)
+                preferred = None
+                if sensor and sensor.get("state") not in (None, "unknown", "unavailable"):
+                    preferred = reading(field, sensor, sensor["state"], sensor.get("attributes", {}).get("unit_of_measurement"), now)
+                candidates = [dict(r, role=role) for r, role in
+                              ((preferred, "provider"), (item, "weather")) if r is not None]
+                if candidates:
+                    candidates_by_field[field] = candidates
+                    fields[field] = next((r for r in candidates if r["freshness"] != "stale"), candidates[0])
         per_source[source["entity_id"]] = fields
+        source_candidates[source["entity_id"]] = candidates_by_field
     for field in FIELDS:
-        candidates = [
-            (index, per_source[source["entity_id"]][field])
-            for index, source in enumerate(sources)
-            if (index == 0 or use_fallbacks)
-            and field in per_source[source["entity_id"]]
-        ]
-        if not candidates:
-            readings[field] = None
-            continue
-        index, item = next(
-            ((i, r) for i, r in candidates if r["freshness"] != "stale"),
-            candidates[0],
-        )
-        readings[field] = dict(item, fallback_level=index)
+        candidates = []
+        seen = set()
+
+        def add(item, slot):
+            if item and item["source_entity"] not in seen:
+                seen.add(item["source_entity"])
+                candidates.append(dict(item, fallback_level=slot, priority_rank=len(candidates)))
+
+        manual = overrides.get(field, {})
+        for role in ("primary", "fallback"):
+            if role == "fallback" and not use_fallbacks:
+                continue
+            sensor = manual.get(role)
+            if sensor and sensor.get("state") not in (None, "unknown", "unavailable"):
+                item = reading(field, sensor, sensor["state"], sensor.get("attributes", {}).get("unit_of_measurement"), now)
+                if item:
+                    add(dict(item, role="manual_" + role), 0)
+        for index, source in enumerate(sources):
+            if index and not use_fallbacks:
+                break
+            for item in source_candidates[source["entity_id"]].get(field, []):
+                add(item, index)
+        if recovery:
+            readings[field] = recovery.choose(field, candidates, now)
+        else:
+            readings[field] = next((item for item in candidates if item["freshness"] != "stale"),
+                                   candidates[0] if candidates else None)
     road_reading = None
     if road and road.get("state") not in (None, "unknown", "unavailable"):
         road_reading = reading("temperature", road, road["state"],
                                road.get("attributes", {}).get("unit_of_measurement"), now)
+    order = [s["entity_id"] for s in sources]
     return {
         "schema_version": 1,
+        "comparison": comparison(per_source, order),
+        "consensus": consensus(per_source, order, consensus_enabled),
         "source_order": [s["entity_id"] for s in sources],
         "providers": {s["entity_id"]: s.get("profile", {}) for s in sources},
         "use_fallbacks": use_fallbacks,

@@ -20,6 +20,8 @@ SENSOR_KEYS = {
     "wind_speed": ("wind_speed", "vindhastighet"),
     "wind_gust": ("wind_gust", "wind_gust_speed", "vindby"),
     "pressure": ("pressure", "lufttryck"),
+    "wind_bearing": ("wind_bearing", "wind_direction", "vindriktning"),
+    "precipitation_rate": ("precip_intensity", "precipitation_rate"),
     "visibility": ("visibility", "sikt"),
     "model_issued": ("forecast_created", "forecast_issued", "prognos_skapad"),
 }
