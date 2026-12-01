@@ -1,6 +1,7 @@
 """Smoke tests with actual Home Assistant dependencies installed."""
 import unittest
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.components.weather import WeatherEntityFeature
@@ -29,4 +30,6 @@ class HomeAssistantSmoke(unittest.TestCase):
         self.assertEqual(forecast.unique_id, "test_forecast_hourly")
         self.assertEqual(frost.unique_id, "test_frost_risk")
         self.assertEqual(FEATURES["hourly"], WeatherEntityFeature.FORECAST_HOURLY)
-        self.assertEqual(HistoryMetric._attr_state_class, SensorStateClass.MEASUREMENT)
+        history = HistoryMetric(Mock(), "test", "source", "weather.example", "example", "temperature")
+        self.assertEqual(history.state_class, SensorStateClass.MEASUREMENT)
+        self.assertEqual(history.native_unit_of_measurement, "°C")
