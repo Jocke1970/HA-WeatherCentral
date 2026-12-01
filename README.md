@@ -30,3 +30,6 @@ Provider-independent Home Assistant weather analysis backend. Companion dashboar
 Work on `dev`; promote to `beta` and then `main` only after verification. Do not remove legacy YAML or migrate dashboards yet.
 
 Run `python -m unittest discover -s tests -v` and `python -m compileall -q custom_components tests`. CI currently checks the pure Python core and syntax; Home Assistant runtime tests remain to be added.
+
+## Card contract (development)
+The snapshot now supplies current condition and a same-entity derived dew point when safe. Daily forecast attributes include structured summary facts. The card can opt in to backend mode; legacy dashboards are unchanged. No runtime validation yet.

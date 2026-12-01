@@ -105,6 +105,17 @@ def snapshot(sources, now, use_fallbacks=True, road=None, *, overrides=None, rec
                 if candidates:
                     candidates_by_field[field] = candidates
                     fields[field] = next((r for r in candidates if r["freshness"] != "stale"), candidates[0])
+        # Derive dew point only from matching provider data, never mixed sources.
+        if "dew_point" not in fields and "temperature" in fields and "humidity" in fields:
+            t, h = fields["temperature"], fields["humidity"]
+            if t["source_entity"] == h["source_entity"] and t["freshness"] in ("fresh", "aging") and h["freshness"] in ("fresh", "aging") and 0 < h["value"] <= 100 and -80 <= t["value"] <= 60:
+                gamma = math.log(h["value"] / 100) + 17.62 * t["value"] / (243.12 + t["value"])
+                dew = 243.12 * gamma / (17.62 - gamma)
+                item = dict(t, value=dew, role="derived", source_unit="°C", derived=True)
+                if h["freshness"] == "aging":
+                    item["freshness"] = "aging"
+                fields["dew_point"] = item
+                candidates_by_field["dew_point"] = [item]
         per_source[source["entity_id"]] = fields
         source_candidates[source["entity_id"]] = candidates_by_field
     for field in FIELDS:
@@ -140,8 +151,22 @@ def snapshot(sources, now, use_fallbacks=True, road=None, *, overrides=None, rec
         road_reading = reading("temperature", road, road["state"],
                                road.get("attributes", {}).get("unit_of_measurement"), now)
     order = [s["entity_id"] for s in sources]
+    conditions = []
+    for index, source in enumerate(sources):
+        if index and not use_fallbacks:
+            break
+        if source.get("state") in (None, "unknown", "unavailable"):
+            continue
+        timestamp = source.get("issued") or source.get("updated")
+        status, _ = freshness(timestamp, now, source.get("profile", {}).get("current_policy", (45, 120)))
+        conditions.append({"value": source["state"], "source_entity": source["entity_id"],
+                           "source_label": source.get("profile", {}).get("label", source.get("label") or source["entity_id"]),
+                           "freshness": status, "updated": timestamp.isoformat() if isinstance(timestamp, datetime) and timestamp.tzinfo else None,
+                           "fallback_level": index})
+    condition = next((item for item in conditions if item["freshness"] != "stale"), conditions[0] if conditions else None)
     return {
         "schema_version": 1,
+        "condition": condition,
         "comparison": comparison(per_source, order),
         "consensus": consensus(per_source, order, consensus_enabled),
         "source_order": [s["entity_id"] for s in sources],

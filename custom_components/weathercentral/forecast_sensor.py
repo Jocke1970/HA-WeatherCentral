@@ -10,7 +10,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from .const import SOURCE_KEYS, CONF_FALLBACK
-from .forecast import normalize_series, describe_series, select_series
+from .forecast import normalize_series, describe_series, select_series, summary_facts
 from .ha_sources import configured_source
 from .frost_sensor import frost_signal
 from .pirate_hourly import legacy_hourly_series
@@ -84,6 +84,7 @@ class WeatherForecast(SensorEntity):
             self._attr_extra_state_attributes = {
                 "schema_version": 1, "type": self._kind,
                 "selected": selected, "forecast": selected["forecast"] if selected else [],
+                "summary_facts": summary_facts(selected) if self._kind == "daily" else None,
                 "per_source": dict(zip(self._sources, candidates)),
             }
             if self._kind == "hourly":

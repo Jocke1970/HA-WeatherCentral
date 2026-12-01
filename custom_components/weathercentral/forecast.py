@@ -106,3 +106,18 @@ def select_series(candidates, allow_fallback=True):
              if (index == 0 or allow_fallback) and series and series["forecast"]]
     return next((series for series in valid if series["freshness"] != "stale"),
                 valid[0] if valid else None)
+
+
+def summary_facts(series):
+    """Structured facts for localized overview rendering."""
+    days = (series or {}).get("forecast", [])[:7]
+    if not days:
+        return None
+    wet_conditions = {"rainy", "pouring", "lightning", "lightning-rainy", "snowy-rainy", "snowy", "hail"}
+    wet = [row["datetime"] for row in days if row.get("condition") in wet_conditions
+           or (row.get("precipitation") is not None and row["precipitation"] > 0)]
+    known = any(row.get("condition") is not None or row.get("precipitation") is not None for row in days)
+    highs = [row for row in days if row.get("temperature") is not None]
+    highest = max(highs, key=lambda row: row["temperature"]) if highs else None
+    return {"wet_days": wet[:3], "precipitation_known": known,
+            "highest": {"datetime": highest["datetime"], "value": highest["temperature"]} if highest else None}
