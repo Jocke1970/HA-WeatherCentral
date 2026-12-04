@@ -10,7 +10,7 @@ PROFILES = {
     "openweathermap": ("OpenWeatherMap", "openweathermap", 45, 150, 90, 240),
 }
 
-# Exact registry translation keys only; never infer from a renamed entity ID.
+# Exact registry translation keys; never infer from a renamed entity ID.
 SENSOR_KEYS = {
     "temperature": ("temperature", "temperatur"),
     "apparent_temperature": ("apparent_temperature", "feels_like", "kanns_som"),
@@ -24,6 +24,16 @@ SENSOR_KEYS = {
     "precipitation_rate": ("precip_intensity", "precipitation_rate"),
     "visibility": ("visibility", "sikt"),
     "model_issued": ("forecast_created", "forecast_issued", "prognos_skapad"),
+}
+
+
+# SMHI Local's native sensor.py sets unique_id = entry_id + "_" + key,
+# but does not set a translation_key. Use exact native keys only for the
+# three supplemental current metrics; leave other source preferences intact.
+SMHI_LOCAL_NATIVE_KEYS = {
+    "feels_like": "apparent_temperature",
+    "cloud_cover_pct": "cloud_coverage",
+    "precipitation_amount_mean": "precipitation_rate",
 }
 
 
@@ -43,7 +53,8 @@ def discover(weather, entries):
     """Match unambiguous enabled sensors belonging to the same location.
 
     With no shared device, require a single weather entity in the config entry.
-    A missing or ambiguous translation key deliberately yields no mapping.
+    SMHI Local also supports documented config-entry-prefixed native keys.
+    Ambiguous candidates deliberately yield no mapping.
     """
     if not weather or not weather.config_entry_id:
         return {}
@@ -61,7 +72,15 @@ def discover(weather, entries):
                 continue
         elif weather_count != 1:
             continue
-        for field, keys in SENSOR_KEYS.items():
-            if entry.translation_key in keys:
-                matches.setdefault(field, []).append(entry.entity_id)
+        fields = {field for field, keys in SENSOR_KEYS.items()
+                  if entry.translation_key in keys}
+        if weather.platform == "smhi_local":
+            prefix = f"{weather.config_entry_id}_"
+            unique_id = getattr(entry, "unique_id", None)
+            if isinstance(unique_id, str) and unique_id.startswith(prefix):
+                field = SMHI_LOCAL_NATIVE_KEYS.get(unique_id[len(prefix):])
+                if field:
+                    fields.add(field)
+        for field in fields:
+            matches.setdefault(field, []).append(entry.entity_id)
     return {field: ids[0] for field, ids in matches.items() if len(ids) == 1}
