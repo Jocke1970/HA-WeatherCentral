@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.0b2
+
+- Discover SMHI Local's native feels-like temperature, cloud coverage and precipitation intensity sensors using exact config-entry-prefixed registry unique IDs, even when translation keys are missing or entity IDs have been renamed.
+- Preserve same-device/config-entry scope, disabled-entity filtering, ambiguity checks, source provenance and existing fallback behavior.
+- Keep precipitation intensity (mm/h) distinct from accumulated precipitation (mm), including valid zero values.
+- Six new regression tests covering native discovery, renamed sensors, ambiguity, location isolation, provider scope and primary-source selection.
+- Compatible with WeatherCentral Card 2026.12.0b4; no card configuration changes required.
+- Actual installed sensor values and source selection still require HA runtime verification.
+
 ## 2026.12.0b1
 
 First experimental beta, intended for parallel HA testing with the matching WeatherCentral Card.

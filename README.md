@@ -2,7 +2,7 @@
 
 Provider-independent Home Assistant weather analysis backend. Companion dashboard: [HA-WeatherCentral-Card](https://github.com/Jocke1970/HA-WeatherCentral-Card).
 
-**2026.12.0b1 — first experimental beta. Keep existing YAML during parallel testing.**
+**2026.12.0b2 — experimental beta. Preserve legacy backups and statistics during testing.**
 
 ## First milestone
 - Configure one to three installed `weather.*` entities in priority order, with optional fallback and optional road-temperature sensor.
@@ -12,7 +12,7 @@ Provider-independent Home Assistant weather analysis backend. Companion dashboar
 
 ## Second milestone
 - Hourly and daily forecast sensors use the HA weather forecast service every 15 minutes. Series are selected whole; failure retains explicitly stale cached data until it expires. Receipt time is distinguished from upstream model issuance.
-- Identify known providers via HA entity registry integration domains, with model-family metadata. Discover supplemental SMHI Local/Pirate sensors only with matching unambiguous registry translation keys in the same location. Actual installed translation keys still need runtime verification; generic fallback is always available.
+- Identify known providers via HA entity registry integration domains, with model-family metadata. Discover supplemental SMHI Local/Pirate sensors with matching unambiguous registry translation keys in the same location. SMHI Local also supports exact native config-entry-prefixed unique IDs for feels-like temperature, cloud coverage and precipitation intensity. Runtime verification of installed sensors remains necessary; generic fallback is always available.
 - Large snapshot and forecast attributes are excluded from recorder history. Historical comparison requires dedicated sensors later.
 
 ## Third milestone
@@ -38,4 +38,4 @@ The snapshot now supplies current condition and a same-entity derived dew point 
 Six numeric measurement sensors per selected weather source (temperature, humidity, wind speed, gust, pressure, cloud coverage). Sample together on startup and each UTC quarter-hour. Missing, stale or unknown-freshness values are unavailable, never copied from another model. Preserve m/s and hPa by omitting device class; sampled_at and actual source provenance remain attributes. Registry identity is used for stable series IDs across source reorder. New entities do not inherit old statistics automatically. Keep legacy templates active until real HA testing, recorder verification and dashboard migration are complete. No database changes.
 
 ## Install the beta
-In HACS add `https://github.com/Jocke1970/HA-WeatherCentral` as a custom Integration repository, enable pre-releases and select `2026.12.0b1`. Supported initial beta target: HA Core 2026.11.0 or later (CI target 2026.11.3). Restart HA, add WeatherCentral in Devices & services, choose one to three weather entities, optionally road temperature/consensus, and submit the optional overrides step. Install matching Card beta separately. Keep legacy YAML and statistics. See [migration checklist](https://github.com/Jocke1970/HA_Garaget/blob/dev/docs/weathercentral-migration.md). No full HA runtime or real-provider validation has been completed.
+In HACS add `https://github.com/Jocke1970/HA-WeatherCentral` as a custom Integration repository, enable pre-releases and select `2026.12.0b2`. Supported initial beta target: HA Core 2026.11.0 or later (CI target 2026.11.3). Restart HA, add WeatherCentral in Devices & services, choose one to three weather entities, optionally road temperature/consensus, and submit the optional overrides step. Install matching Card beta separately. Keep legacy YAML and statistics. See [migration checklist](https://github.com/Jocke1970/HA_Garaget/blob/dev/docs/weathercentral-migration.md). No full HA runtime or real-provider validation has been completed.
