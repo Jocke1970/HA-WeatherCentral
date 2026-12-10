@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 from .const import SOURCE_KEYS, CONF_FALLBACK
 from .forecast import normalize_series, describe_series, select_series, summary_facts
 from .ha_sources import configured_source
+from .provider_health import health_state
 from .frost_sensor import frost_signal
 from .pirate_hourly import legacy_hourly_series
 
@@ -46,7 +47,9 @@ class WeatherForecast(SensorEntity):
     async def _fetch(self, source):
         entity_id = source["entity_id"]
         features = source["attributes"].get("supported_features", 0)
-        if source["state"] in (None, "unknown", "unavailable") or not features & FEATURES[self._kind]:
+        if (source["state"] in (None, "unknown", "unavailable")
+                or health_state(source, dt_util.utcnow()) in ("stale", "no_data")
+                or not features & FEATURES[self._kind]):
             return None
         try:
             async with asyncio.timeout(20):
@@ -59,7 +62,8 @@ class WeatherForecast(SensorEntity):
                                        source["attributes"])
             if entries:
                 return {"forecast": entries, "received": dt_util.utcnow(),
-                        "issued": source.get("issued")}
+                        "issued": source.get("issued"),
+                        "provider_last_success": (source.get("provider_health") or {}).get("last_success_at")}
         except Exception as exc:
             _LOGGER.debug("Forecast unavailable for %s (%s): %s", entity_id, self._kind, exc)
         return None
@@ -74,6 +78,10 @@ class WeatherForecast(SensorEntity):
             candidates = []
             for source, fresh in zip(sources, fetched):
                 entity_id = source["entity_id"]
+                if health_state(source, now) == "no_data":
+                    self._cache.pop(entity_id, None)
+                    candidates.append(None)
+                    continue
                 if fresh is not None:
                     self._cache[entity_id] = fresh
                 stored = self._cache.get(entity_id)

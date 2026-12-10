@@ -23,7 +23,7 @@ class WeatherSnapshot(SensorEntity):
     _attr_name = "WeatherCentral Snapshot"
     _attr_should_poll = False
     _attr_icon = "mdi:weather-partly-cloudy"
-    _unrecorded_attributes = frozenset({"readings", "per_source", "providers", "road_temperature", "comparison", "consensus"})
+    _unrecorded_attributes = frozenset({"readings", "per_source", "providers", "road_temperature", "comparison", "consensus", "provider_health"})
 
     def __init__(self, entry):
         self._attr_unique_id = f"{entry.entry_id}_snapshot"

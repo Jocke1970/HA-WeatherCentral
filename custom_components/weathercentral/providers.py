@@ -29,11 +29,12 @@ SENSOR_KEYS = {
 
 # SMHI Local's native sensor.py sets unique_id = entry_id + "_" + key,
 # but does not set a translation_key. Use exact native keys only for the
-# three supplemental current metrics; leave other source preferences intact.
+# supplemental current metrics and status; leave other source preferences intact.
 SMHI_LOCAL_NATIVE_KEYS = {
     "feels_like": "apparent_temperature",
     "cloud_cover_pct": "cloud_coverage",
     "precipitation_amount_mean": "precipitation_rate",
+    "data_status": "provider_health",
 }
 
 
@@ -77,6 +78,8 @@ def discover(weather, entries):
         if weather.platform == "smhi_local":
             prefix = f"{weather.config_entry_id}_"
             unique_id = getattr(entry, "unique_id", None)
+            if entry.translation_key == "data_status":
+                fields.add("provider_health")
             if isinstance(unique_id, str) and unique_id.startswith(prefix):
                 field = SMHI_LOCAL_NATIVE_KEYS.get(unique_id[len(prefix):])
                 if field:

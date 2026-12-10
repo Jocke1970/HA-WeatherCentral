@@ -11,7 +11,8 @@ from .const import CONF_FALLBACK, CONF_ROAD
 from .frost import derive_frost
 from .forecast import parse_time
 from .core import freshness
-from .ha_sources import state_data
+from .ha_sources import state_data, configured_source
+from .provider_health import health_state
 
 
 def frost_signal(entry_id):
@@ -48,6 +49,11 @@ class FrostRisk(SensorEntity):
                 candidates.append(None)
                 continue
             item = dict(series)
+            if item.get("provider_id") == "smhi_local":
+                health = health_state(configured_source(self.hass, item["source_entity"]), now)
+                if health in ("stale", "no_data"):
+                    candidates.append(None)
+                    continue
             status, _ = freshness(parse_time(item.get("timestamp")), now,
                                   item.get("freshness_policy", (90, 240)))
             item["freshness"] = "stale" if item.get("fetch_failed") or item.get("freshness") == "stale" else status

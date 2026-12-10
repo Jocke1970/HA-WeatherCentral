@@ -21,6 +21,7 @@ def timeline_entries(series, now):
         category = number(row.get("precipitation_category")) if series.get("provider_id") in SMHI else None
         out.append({"datetime": ts.isoformat(), "temp": number(row.get("temperature")),
                     "dew": number(row.get("dew_point")), "precip": number(row.get("precipitation")),
+                    "precipRate": number(row.get("precipitation_rate")),
                     "precipProbability": number(row.get("precipitation_probability")),
                     "precipCategory": category, "frozenPart": number(row.get("precipitation_frozen_part")),
                     "frozenProbability": number(row.get("probability_of_frozen_precipitation")),
@@ -61,7 +62,8 @@ def choose_input(candidates, allow_fallback, now):
 
 def assess_entry(row, preceding, road_temp, now):
     temp, dew = row["temp"], row["dew"]
-    precip, probability = row["precip"], row["precipProbability"]
+    precip = row["precip"] if row["precip"] is not None else row.get("precipRate")
+    probability = row["precipProbability"]
     category, kind = row["precipCategory"], row["precipType"]
     spread = temp - dew if temp is not None and dew is not None else None
     explicit_dry = category == 0
@@ -127,7 +129,8 @@ def derive_frost(candidates, now, allow_fallback=True, road=None):
         "first": next((row for row in timeline if row["risk"] is not None and row["risk"] > 0), None),
         "peak": next((row for row in timeline if level is not None and row["risk"] == level), None),
         "minTemp": aggregate("temp", min), "minSpread": aggregate("spread", min),
-        "maxRain": aggregate("precip", max), "maxIce": aggregate("ice", max),
+        "maxRain": aggregate("precip", max), "maxPrecipitationRate": aggregate("precipRate", max),
+        "maxIce": aggregate("ice", max),
         "freezingHours": sum(row["reason"] in ("freezing_rain", "freezing_drizzle") for row in timeline),
         "roadTemp": road_temp, "roadTempEntity": road.get("entity_id") if road else None,
         "road_freshness": road_status, "timeline": timeline,

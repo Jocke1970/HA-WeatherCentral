@@ -3,6 +3,7 @@ from datetime import datetime
 import math
 
 from .analysis import comparison, consensus
+from .provider_health import health_report, health_state, source_clock
 
 # attr, canonical unit, unit attribute, accepted factors
 FIELDS = {
@@ -61,12 +62,22 @@ def freshness(timestamp, now, policy=(45, 120)):
     return ("fresh" if age <= policy[0] else "aging" if age <= policy[1] else "stale"), age
 
 
+def current_freshness(source, now):
+    timestamp, basis = source_clock(source, source.get("issued") or source.get("updated"),
+                                    "model_issued" if source.get("issued") else "ha_state_update", now)
+    status, age = freshness(timestamp, now, source.get("profile", {}).get("current_policy", (45, 120)))
+    if health_state(source, now) in ("stale", "no_data"):
+        status = "stale"
+    return timestamp, basis, status, age
+
+
 def reading(field, source, raw, unit, now):
+    if health_state(source, now) == "no_data":
+        return None
     value = normalize(field, raw, unit)
     if value is None:
         return None
-    timestamp = source.get("issued") or source.get("updated")
-    status, age = freshness(timestamp, now, source.get("profile", {}).get("current_policy", (45, 120)))
+    timestamp, basis, status, age = current_freshness(source, now)
     return {
         "value": value,
         "unit": FIELDS[field][1],
@@ -76,7 +87,8 @@ def reading(field, source, raw, unit, now):
         "freshness": status,
         "age_minutes": age,
         "updated": timestamp.isoformat() if isinstance(timestamp, datetime) and timestamp.tzinfo else None,
-        "timestamp_basis": "model_issued" if source.get("issued") else "ha_state_update",
+        "timestamp_basis": basis,
+        "provider_health": health_report(source.get("provider_health"), now),
         "provider_id": source.get("profile", {}).get("id"),
         "model_family": source.get("profile", {}).get("model_family"),
     }
@@ -91,7 +103,7 @@ def snapshot(sources, now, use_fallbacks=True, road=None, *, overrides=None, rec
     for source in sources:
         fields = {}
         candidates_by_field = {}
-        if source.get("state") not in (None, "unknown", "unavailable"):
+        if source.get("state") not in (None, "unknown", "unavailable") and health_state(source, now) != "no_data":
             attrs = source.get("attributes", {})
             for field, (attr, target, unit_attr, _) in FIELDS.items():
                 item = reading(field, source, attrs.get(attr),
@@ -155,10 +167,9 @@ def snapshot(sources, now, use_fallbacks=True, road=None, *, overrides=None, rec
     for index, source in enumerate(sources):
         if index and not use_fallbacks:
             break
-        if source.get("state") in (None, "unknown", "unavailable"):
+        if source.get("state") in (None, "unknown", "unavailable") or health_state(source, now) == "no_data":
             continue
-        timestamp = source.get("issued") or source.get("updated")
-        status, _ = freshness(timestamp, now, source.get("profile", {}).get("current_policy", (45, 120)))
+        timestamp, _, status, _ = current_freshness(source, now)
         conditions.append({"value": source["state"], "source_entity": source["entity_id"],
                            "source_label": source.get("profile", {}).get("label", source.get("label") or source["entity_id"]),
                            "freshness": status, "updated": timestamp.isoformat() if isinstance(timestamp, datetime) and timestamp.tzinfo else None,
@@ -171,6 +182,8 @@ def snapshot(sources, now, use_fallbacks=True, road=None, *, overrides=None, rec
         "consensus": consensus(per_source, order, consensus_enabled),
         "source_order": [s["entity_id"] for s in sources],
         "providers": {s["entity_id"]: s.get("profile", {}) for s in sources},
+        "provider_health": {s["entity_id"]: health_report(s.get("provider_health"), now)
+                            for s in sources if s.get("provider_health")},
         "use_fallbacks": use_fallbacks,
         "readings": readings,
         "per_source": per_source,

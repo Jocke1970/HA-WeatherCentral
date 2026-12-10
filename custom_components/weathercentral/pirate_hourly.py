@@ -12,7 +12,7 @@ from .core import normalize, freshness
 from .ha_sources import state_data
 
 KEYS = {"temperature": "temperature", "dew_point": "dew_point",
-        "precip_intensity": "precipitation", "ice_accumulation": "ice_accumulation",
+        "precip_intensity": "precipitation_rate", "ice_accumulation": "ice_accumulation",
         "precip": "condition", "precip_probability": "precipitation_probability"}
 
 
@@ -52,7 +52,7 @@ def legacy_hourly_series(hass, source, now, standard):
         raw, unit = sensor["state"], sensor["attributes"].get("unit_of_measurement")
         if field in ("temperature", "dew_point"):
             value = normalize("temperature", raw, unit)
-        elif field == "precipitation":
+        elif field == "precipitation_rate":
             # A one-hour forecast rate is used as evidence, not a daily total.
             value = normalize("precipitation_rate", raw, unit)
         elif field == "ice_accumulation":

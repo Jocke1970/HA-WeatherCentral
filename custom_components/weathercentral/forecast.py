@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import math
 
 from .core import normalize, freshness
+from .provider_health import health_report, health_state
 
 FIELDS = {
     "temperature": ("temperature", "temperature_unit"),
@@ -85,18 +86,22 @@ def describe_series(stored, source, kind, now, failed=False):
     """A receipt timestamp is not proof of upstream model freshness."""
     policy = source["profile"]["forecast_policy"]
     issued = stored.get("issued")
-    timestamp = issued or stored["received"]
+    success = stored.get("provider_last_success")
+    timestamp = issued or success or stored["received"]
     status, age = freshness(timestamp, now, policy)
-    if failed:
+    if failed or health_state(source, now) in ("stale", "no_data"):
         status = "stale"
     # Retain today's daily forecast and the current hourly interval.
     grace = timedelta(hours=1) if kind == "hourly" else timedelta(days=1)
     forecast = [item for item in stored["forecast"]
                 if parse_time(item["datetime"]) + grace > now]
+    if health_state(source, now) == "no_data":
+        forecast = []
     return {"source_entity": source["entity_id"], "source_label": source["profile"]["label"],
             "provider_id": source["profile"]["id"], "model_family": source["profile"]["model_family"],
             "type": kind, "forecast": forecast, "freshness": status, "age_minutes": age,
-            "timestamp": timestamp.isoformat(), "timestamp_basis": "model_issued" if issued else "service_received",
+            "timestamp": timestamp.isoformat(), "timestamp_basis": "model_issued" if issued else "provider_last_success" if success else "service_received",
+            "provider_health": health_report(source.get("provider_health"), now),
             "fetch_failed": failed, "freshness_policy": policy}
 
 
