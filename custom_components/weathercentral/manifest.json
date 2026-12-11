@@ -1,7 +1,7 @@
 {
   "domain": "weathercentral",
   "name": "WeatherCentral",
-  "version": "2026.12.0b2",
+  "version": "2026.12.0b3",
   "config_flow": true,
   "documentation": "https://github.com/Jocke1970/HA-WeatherCentral",
   "issue_tracker": "https://github.com/Jocke1970/HA-WeatherCentral/issues",

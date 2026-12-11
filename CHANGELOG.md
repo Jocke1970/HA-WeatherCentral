@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.0b3
+
+- Discover SMHI Local's native data-status sensor via scoped registry identity.
+- Support current, stale and no_data, including older Swedish and English status labels.
+- Use last successful fetch and TTL evidence for current readings, forecasts and frost risk. Stale data yields to usable fallbacks; no_data excludes cached readings.
+- Expose optional provider health metadata for diagnostics; older or missing status sensors retain the previous timestamp policies.
+- Distinguish Pirate Weather hourly precipitation intensity (mm/h) from interval precipitation (mm) in frost metrics.
+- Seven new regression tests, including no-data exclusion, cache age and forecast/frost semantics.
+- Compatible with WeatherCentral Card 2026.12.0b6. Live-provider verification, detailed SMHI precipitation categories and disabled water/ice presentation remain outstanding.
+
 ## 2026.12.0b2
 
 - Discover SMHI Local's native feels-like temperature, cloud coverage and precipitation intensity sensors using exact config-entry-prefixed registry unique IDs, even when translation keys are missing or entity IDs have been renamed.
